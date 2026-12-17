@@ -1,22 +1,30 @@
-"""A reusable cold-email subject formula: trigger, tiny outcome, date, plus one filled example."""
+"""Subject-line scaffolding: name the trigger, shrink the ask, pin the date, show it filled in."""
 from pathlib import Path
 
-FORMULA = "[Name] - noticed [specific trigger]; open to [tiny outcome] by [date]?"
-EXAMPLE = 'E.g. "Sam - noticed your checkout redesign; open to recovering 3% of carts by Friday?"'
-ENTRY = FORMULA + " " + EXAMPLE
+TEMPLATE = "[Name] - noticed [specific trigger]; open to [tiny outcome] by [date]?"
+FILLED = 'E.g. "Sam - noticed your checkout redesign; open to recovering 3% of carts by Friday?"'
+ENTRY = f"{TEMPLATE} {FILLED}"
 
 
-def main():
-    assert len(ENTRY) <= 280 and len(ENTRY.split()) < 40
-    out = Path("/output")
-    try:
-        out.mkdir(parents=True, exist_ok=True)
-    except OSError:
-        out = Path("output")
-        out.mkdir(exist_ok=True)
-    (out / "entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
-    print(ENTRY)
+class SubjectLine:
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def check(self) -> "SubjectLine":
+        assert len(self.text) <= 280
+        assert len(self.text.split()) < 40
+        return self
+
+    def save(self) -> None:
+        out = Path("/output")
+        try:
+            out.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            out = Path("output")
+            out.mkdir(exist_ok=True)
+        (out / "entry.txt").write_text(self.text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    SubjectLine(ENTRY).check().save()
+    print(ENTRY)
